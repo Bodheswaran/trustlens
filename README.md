@@ -40,38 +40,9 @@
 
 ## Architecture
 
-```text
-+-------------------------------------------------------------------+
-| Vanilla HTML/CSS/JS UI (Zero CDNs, CSP-hardened)                  |
-| Simple View (default) <---> Technical View                        |
-+---------------------------------+---------------------------------+
-                                  | 127.0.0.1 + Random Token + Origin/Host Check
-+---------------------------------v---------------------------------+
-| FastAPI Local Server (trustlens/api/)                             |
-+---------------------------------+---------------------------------+
-                                  |
-+---------------------------------v---------------------------------+
-| Core Orchestration (trustlens/core/orchestration/)                |
-| - 5-Step Verdict Precedence & Dual Scoring (modified vs malicious)|
-| - Gates G1-G6, ATT&CK Stories (max 3), YAML Trace Cards           |
-+------+--------------------------+--------------------------+------+
-       |                          |                          |
-+------v--------+        +--------v--------+        +--------v--------+
-| Warm Worker   |        | Platform        |        | SQLite WAL +    |
-| Pool (2-4)    |        | Adapters        |        | HTML/JSON       |
-| Windows Job   |        | WinVerifyTrust  |        | Dossier Export  |
-| Object + Pipe |        | + Zone.ID ADS   |        |                 |
-+------+--------+        +-----------------+        +-----------------+
-       |
-+------v------------------------------------------------------------+
-| Engines (v1 -> v2 -> v3)                                          |
-| v1: Download (DL-001..011), Document (DOC-001..008),              |
-|     Folder (FOL-001..007), Network (NET-001..006)                 |
-| v2: Endpoint Posture, Process Context (PID+start_time),           |
-|     Bounded Graph (100/200), Cases & Cross-Scan Timeline          |
-| v3: Ed25519 Packs, Offline CVE Matching, SBOM, Compliance Mapping |
-+-------------------------------------------------------------------+
-```
+<p align="center">
+  <img src="images/Architechture.png" alt="TrustLens offline endpoint security workstation system architecture" width="100%" />
+</p>
 
 ---
 
@@ -123,21 +94,24 @@ This binds Uvicorn strictly to `127.0.0.1` on an ephemeral port, generates a cry
 ---
 
 ## Recorded Benchmark Results (`benchmark/run_benchmark.py`)
-Measured on Windows (`benchmark/results/latest_benchmark.json`):
-- **Overall median scan time (showcase + 20-file clean set):** `9.7 ms`
-- **Clean-set (20 files) median scan time:** `9.57 ms`
+The reproducible showcase and 20-file synthetic clean set were measured on Windows 11 with Python 3.14.3, 12 logical CPUs, and 16,121 MB system memory. Results are from the current run recorded in [benchmark/results/latest_benchmark.json](benchmark/results/latest_benchmark.json) (2026-12-11 UTC):
+- **Overall median scan time (7-case showcase + 20-file clean set):** `14.12 ms`
+- **Clean-set (20 files) median scan time:** `13.47 ms`
 - **Clean-set false positives:** `0 / 20`
-- **Main process RSS memory:** `56.28 MB`
+- **Main process RSS after scan:** `56.81 MB`
+- **Peak process-tree RSS:** `200.2 MB` (sampled every 20 ms; includes worker processes)
+
+These timings depend on hardware, OS state, and signature verification. The generated PE/PDF/text/archive inputs are synthetic; the optional `verified_source` row uses the local Windows `explorer.exe` when present. A zero false-positive count applies only to the small synthetic clean set, not to general use.
 
 | Showcase Case | Lens | Expected Verdict | Actual Verdict | Time (ms) |
 | --- | --- | --- | --- | --- |
-| `verified_source` (`explorer.exe`) | `download` | `verified_source` | `verified_source` | `855.02` |
-| `no_known_threats_pdf` | `document` | `no_known_threats` | `no_known_threats` | `550.96` |
-| `no_known_threats_txt` | `download` | `no_known_threats` | `no_known_threats` | `18.03` |
-| `unverified_double_ext` (`.pdf.exe`) | `download` | `unverified` | `unverified` | `114.69` |
-| `cannot_inspect_packed` | `download` | `cannot_inspect` | `cannot_inspect` | `44.21` |
-| `cannot_inspect_zip_bomb` | `download` | `cannot_inspect` | `cannot_inspect` | `11.58` |
-| `cannot_inspect_encrypted_pdf` | `document` | `cannot_inspect` | `cannot_inspect` | `410.58` |
+| `verified_source` (`explorer.exe`) | `download` | `verified_source` | `verified_source` | `1420.77` |
+| `no_known_threats_pdf` | `document` | `no_known_threats` | `no_known_threats` | `618.99` |
+| `no_known_threats_txt` | `download` | `no_known_threats` | `no_known_threats` | `22.23` |
+| `unverified_double_ext` (`.pdf.exe`) | `download` | `unverified` | `unverified` | `174.04` |
+| `cannot_inspect_packed` | `download` | `cannot_inspect` | `cannot_inspect` | `73.42` |
+| `cannot_inspect_zip_bomb` | `download` | `cannot_inspect` | `cannot_inspect` | `20.13` |
+| `cannot_inspect_encrypted_pdf` | `document` | `cannot_inspect` | `cannot_inspect` | `574.69` |
 
 ---
 
