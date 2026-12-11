@@ -138,6 +138,7 @@ def export_cyclonedx_json(
     edges: dict[str, list[str]] | None = None,
     root_version: str | None = None,
     root_purl: str | None = None,
+    root_licenses: list[str] | None = None,
 ) -> str:
     """Export normalized SBOM components to CycloneDX 1.5 JSON."""
     cdx_comps = []
@@ -169,6 +170,11 @@ def export_cyclonedx_json(
         root_component["version"] = root_version
     if root_purl:
         root_component["purl"] = root_purl
+    if root_licenses:
+        root_component["licenses"] = [
+            {"license": {"id": license_id}}
+            for license_id in root_licenses
+        ]
 
     deps = [
         {"ref": src, "dependsOn": dsts}

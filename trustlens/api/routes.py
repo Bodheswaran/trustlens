@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import base64
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
@@ -42,8 +44,8 @@ from trustlens.reporting.export import (
     export_compliance_dossier_json,
 )
 from trustlens.storage.db import TrustLensDB
-from trustlens.updates.pack_manager import PackError, PackManager
-from trustlens.workers.pool import WorkerPool
+from trustlens.updates.pack_manager import MAX_PACK_SIZE_BYTES, PackError, PackManager
+from trustlens.workers.pool import WorkerError, WorkerPool
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_session_token)])
 
@@ -288,6 +290,8 @@ def export_compliance_dossier(
     mapped = ComplianceMapper().map_assessments(
         assessments, pack_status=_get_live_pack_status(request)
     )
+    mapped["generated_at"] = datetime.now(timezone.utc).isoformat()
+    mapped["assessment_ids"] = [str(assessment.id) for assessment in assessments]
     if format == "json":
         return PlainTextResponse(
             content=export_compliance_dossier_json(mapped),
@@ -305,9 +309,63 @@ def import_signed_pack(req: PackImportRequest, request: Request) -> dict[str, An
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="PackManager is not configured.",
         )
+    pool: WorkerPool = request.app.state.worker_pool
+    parsed: dict[str, Any] = {}
+    payload_buffers: dict[str, bytearray] = {}
+    next_sequences: dict[str, int] = {}
+    total_payload_bytes = 0
+
+    def collect_pack_event(event: dict[str, Any]) -> None:
+        nonlocal total_payload_bytes
+        event_type = event.get("event")
+        if event_type == "manifest":
+            if parsed:
+                raise WorkerError("Isolated parser returned duplicate manifest event")
+            parsed.update(
+                manifest=event.get("manifest"),
+                signature=event.get("signature"),
+                source=event.get("source"),
+            )
+        elif event_type == "payload_start":
+            path = event.get("path")
+            if not isinstance(path, str) or path in payload_buffers:
+                raise WorkerError("Isolated parser returned duplicate or invalid payload path")
+            payload_buffers[path] = bytearray()
+            next_sequences[path] = 0
+        elif event_type == "payload_chunk":
+            path = event.get("path")
+            if path not in payload_buffers or event.get("seq") != next_sequences.get(path):
+                raise WorkerError("Isolated parser returned an invalid payload sequence")
+            try:
+                chunk = base64.b64decode(str(event.get("data", "")), validate=True)
+            except (ValueError, TypeError) as exc:
+                raise WorkerError("Isolated parser returned malformed payload data") from exc
+            total_payload_bytes += len(chunk)
+            if total_payload_bytes > MAX_PACK_SIZE_BYTES:
+                raise WorkerError("Isolated parser payload exceeded the pack size bound")
+            payload_buffers[path].extend(chunk)
+            next_sequences[path] += 1
+
     try:
-        info = pack_mgr.import_pack(Path(req.path))
-    except PackError as exc:
+        pool.execute_stream(
+            "inspect_pack",
+            {"path": req.path},
+            collect_pack_event,
+            timeout_seconds=30.0,
+            max_total_bytes=(MAX_PACK_SIZE_BYTES * 3 // 2) + (4 * 1024 * 1024),
+        )
+        if not parsed or not isinstance(parsed.get("manifest"), dict) or not isinstance(parsed.get("signature"), str):
+            raise WorkerError("Isolated parser returned incomplete pack metadata")
+        info = pack_mgr.import_pack(
+            Path(str(parsed.get("source") or Path(req.path).name)),
+            parsed_bundle=(
+                parsed["manifest"],
+                parsed["signature"],
+                {name: bytes(contents) for name, contents in payload_buffers.items()},
+            ),
+            source_label=str(parsed.get("source") or Path(req.path).name),
+        )
+    except (PackError, WorkerError) as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),

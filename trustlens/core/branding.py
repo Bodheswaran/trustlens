@@ -12,7 +12,7 @@ APP_NAME: str = "TrustLens"
 APP_SLUG: str = "trustlens"
 APP_TITLE: str = "TrustLens — Offline Endpoint Security Workstation"
 APP_TAGLINE: str = "Offline-First, Read-Only Security & Investigation Workstation"
-APP_VERSION: str = "0.1.0"
+APP_VERSION: str = "1.0.0"
 
 PERMANENT_DISCLAIMER: str = (
     "This tool is a second opinion, not a guarantee. "

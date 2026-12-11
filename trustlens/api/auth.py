@@ -9,7 +9,7 @@ from fastapi import HTTPException, Request, status
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
 
-ALLOWED_BIND_HOSTS = {"127.0.0.1", "localhost"}
+ALLOWED_BIND_HOSTS = {"127.0.0.1"}
 ALLOWED_REQUEST_HOSTNAMES = {"127.0.0.1", "localhost"}
 
 

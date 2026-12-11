@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from scripts.generate_demo_pack import generate_demo_packs
@@ -31,7 +33,7 @@ def test_generated_project_sbom_has_root_metadata_and_licenses(tmp_path: Path):
     assert root_doc["metadata"]["component"]["purl"] == "pkg:pypi/trustlens@0.1.0"
 
 
-def test_demo_pack_import_flips_compliance_and_rejects_tampered(tmp_path: Path):
+def test_demo_pack_import_flips_compliance_and_rejects_tampered(tmp_path: Path, monkeypatch):
     keys_dir = tmp_path / "trusted_keys"
     demo_dir = tmp_path / "demo_packs"
     paths = generate_demo_packs(output_dir=demo_dir, trusted_keys_dir=keys_dir)
@@ -75,6 +77,12 @@ def test_demo_pack_import_flips_compliance_and_rejects_tampered(tmp_path: Path):
 
     with TestClient(app, base_url="http://127.0.0.1:8745") as client:
         hdrs = {"X-TrustLens-Token": token}
+        valid_pack_hash = hashlib.sha256(paths["valid_pack"].read_bytes()).hexdigest()
+        monkeypatch.setattr(
+            app.state.pack_manager,
+            "_read_pack_bundle",
+            lambda *_args, **_kwargs: pytest.fail("API must not parse the imported archive"),
+        )
 
         # Before importing CVE pack, SBOM scan leaves vulnerability controls Not assessed
         r_sbom1 = client.post("/api/scan/sbom", json={"path": str(sbom_file)}, headers=hdrs)
@@ -105,6 +113,7 @@ def test_demo_pack_import_flips_compliance_and_rejects_tampered(tmp_path: Path):
         )
         assert r_ok.status_code == 200
         assert r_ok.json()["imported"] is True
+        assert hashlib.sha256(paths["valid_pack"].read_bytes()).hexdigest() == valid_pack_hash
 
         r_sbom2 = client.post("/api/scan/sbom", json={"path": str(sbom_file)}, headers=hdrs)
         assert r_sbom2.status_code == 200

@@ -79,7 +79,11 @@ def test_document_lens_clean_active_encrypted_and_ooxml(tmp_path: Path):
     bad_pdf.write_bytes(b"%PDF-1.7\n%corrupt_body_without_eof")
     _make_suspicious_ooxml(ooxml_doc)
 
-    clean_hash = hashlib.sha256(clean_pdf.read_bytes()).hexdigest()
+    source_files = [clean_pdf, active_pdf, enc_pdf, bad_pdf, ooxml_doc]
+    source_hashes = {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in source_files
+    }
 
     with WorkerPool(pool_size=2, timeout_seconds=15.0) as pool:
         lens = DocumentLens(worker_pool=pool)
@@ -89,7 +93,10 @@ def test_document_lens_clean_active_encrypted_and_ooxml(tmp_path: Path):
         bad_res = lens.inspect_file(bad_pdf)
         ooxml_res = lens.inspect_file(ooxml_doc)
 
-    assert hashlib.sha256(clean_pdf.read_bytes()).hexdigest() == clean_hash
+    assert {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in source_files
+    } == source_hashes
     assert clean_res.verdict == Verdict.NO_KNOWN_THREATS
     assert clean_res.findings == []
 
@@ -121,6 +128,11 @@ def test_folder_lens_traversal_symlinks_and_baseline_short_circuit(tmp_path: Pat
     disguised.write_bytes(b"MZ" + b"\x90" * 128)
     script = scan_dir / "setup.ps1"
     script.write_text("Write-Output 'hello'\n", encoding="utf-8")
+    source_files = [known_exe, disguised, script]
+    source_hashes = {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in source_files
+    }
 
     # Symlink loop test (skip gracefully if Windows denies non-admin symlink creation)
     symlink_created = False
@@ -143,6 +155,11 @@ def test_folder_lens_traversal_symlinks_and_baseline_short_circuit(tmp_path: Pat
     with WorkerPool(pool_size=2, timeout_seconds=15.0) as pool:
         lens = FolderLens(worker_pool=pool, catalog_path=cat_db)
         res = lens.inspect_folder(scan_dir)
+
+    assert {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in source_files
+    } == source_hashes
 
     assert res.verdict == Verdict.UNVERIFIED
     rule_ids = {f.rule_id for f in res.findings}

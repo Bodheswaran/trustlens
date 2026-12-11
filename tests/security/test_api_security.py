@@ -14,8 +14,7 @@ from trustlens.api.main import create_app
 
 def test_bind_host_rejects_non_loopback():
     assert validate_bind_host("127.0.0.1") == "127.0.0.1"
-    assert validate_bind_host("localhost") == "localhost"
-    for bad in ("0.0.0.0", "::", "192.168.1.10", "example.com"):
+    for bad in ("localhost", "0.0.0.0", "::", "192.168.1.10", "example.com"):
         with pytest.raises(ValueError):
             validate_bind_host(bad)
 

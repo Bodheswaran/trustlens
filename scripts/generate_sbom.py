@@ -46,6 +46,12 @@ def generate_project_sbom(
     root_name = str(project["name"])
     root_version = str(project["version"])
     root_purl = f"pkg:pypi/{root_name}@{root_version}"
+    project_license = project.get("license")
+    root_licenses = (
+        [str(project_license)]
+        if isinstance(project_license, str) and project_license.strip()
+        else []
+    )
 
     deps = list(project.get("dependencies", [])) + list(
         project.get("optional-dependencies", {}).get("dev", [])
@@ -78,6 +84,7 @@ def generate_project_sbom(
         edges={root_ref: dep_refs},
         root_version=root_version,
         root_purl=root_purl,
+        root_licenses=root_licenses,
     )
     output_path.write_text(sbom_text, encoding="utf-8")
     return output_path

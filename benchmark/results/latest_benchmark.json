@@ -1,0 +1,79 @@
+{
+  "showcase": [
+    {
+      "case": "verified_source",
+      "lens": "download",
+      "target": "explorer.exe",
+      "expected_verdict": "verified_source",
+      "actual_verdict": "verified_source",
+      "matched_expected": true,
+      "severity": "info",
+      "elapsed_ms": 855.02
+    },
+    {
+      "case": "no_known_threats_pdf",
+      "lens": "document",
+      "target": "clean_doc.pdf",
+      "expected_verdict": "no_known_threats",
+      "actual_verdict": "no_known_threats",
+      "matched_expected": true,
+      "severity": "info",
+      "elapsed_ms": 550.96
+    },
+    {
+      "case": "no_known_threats_txt",
+      "lens": "download",
+      "target": "readme_sample.txt",
+      "expected_verdict": "no_known_threats",
+      "actual_verdict": "no_known_threats",
+      "matched_expected": true,
+      "severity": "info",
+      "elapsed_ms": 18.03
+    },
+    {
+      "case": "unverified_double_ext",
+      "lens": "download",
+      "target": "invoice_patcher.pdf.exe",
+      "expected_verdict": "unverified",
+      "actual_verdict": "unverified",
+      "matched_expected": true,
+      "severity": "high",
+      "elapsed_ms": 114.69
+    },
+    {
+      "case": "cannot_inspect_packed",
+      "lens": "download",
+      "target": "packed_high_entropy.exe",
+      "expected_verdict": "cannot_inspect",
+      "actual_verdict": "cannot_inspect",
+      "matched_expected": true,
+      "severity": "medium",
+      "elapsed_ms": 44.21
+    },
+    {
+      "case": "cannot_inspect_zip_bomb",
+      "lens": "download",
+      "target": "zip_bomb_sample.zip",
+      "expected_verdict": "cannot_inspect",
+      "actual_verdict": "cannot_inspect",
+      "matched_expected": true,
+      "severity": "high",
+      "elapsed_ms": 11.58
+    },
+    {
+      "case": "cannot_inspect_encrypted_pdf",
+      "lens": "document",
+      "target": "encrypted_doc.pdf",
+      "expected_verdict": "cannot_inspect",
+      "actual_verdict": "cannot_inspect",
+      "matched_expected": true,
+      "severity": "medium",
+      "elapsed_ms": 410.58
+    }
+  ],
+  "clean_set_count": 20,
+  "false_positives": 0,
+  "overall_median_ms": 9.7,
+  "clean_set_median_ms": 9.57,
+  "main_process_rss_mb": 56.28
+}

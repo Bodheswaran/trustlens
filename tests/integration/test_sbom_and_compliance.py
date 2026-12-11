@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -522,3 +523,10 @@ def test_sbom_with_active_cve_pack_transitions_vuln_controls_out_of_needs_review
         for cid, ctrl in ctrls_vuln.items():
             assert ctrl["status"] == ComplianceStatus.GAP_OBSERVED.value, cid
             assert "demo-offline-cve" in ctrl["rationale"]
+
+        dossier_response = client.get("/api/compliance/dossier?format=json", headers=hdrs)
+        assert dossier_response.status_code == 200
+        dossier = json.loads(dossier_response.text)
+        assert set(dossier["assessment_ids"]) == {a_clean["id"], a_vuln_id}
+        generated_at = datetime.fromisoformat(dossier["generated_at"].replace("Z", "+00:00"))
+        assert generated_at.tzinfo is not None and generated_at.utcoffset() == timezone.utc.utcoffset(generated_at)

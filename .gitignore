@@ -12,8 +12,16 @@ build/
 *.sqlite-wal
 *.sqlite-shm
 *.db
+*.tmp
+*.temp
+temp/
+tmp/
+*private*key*
+*_private*.pem
 benchmark/results/*
 !benchmark/results/.gitkeep
+!benchmark/results/latest_benchmark.json
+!benchmark/results/latest_benchmark.md
 data/packs/*.zip
 data/packs/*.tar.gz
 data/yara/.compiled_rules.yrx*
