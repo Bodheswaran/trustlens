@@ -1,0 +1,112 @@
+version: "1.0.0"
+rules:
+  - rule_id: NET-001
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Wildcard all-interface listening socket
+    found: A local process is listening on all network interfaces (0.0.0.0 or ::).
+    why_it_matters:
+      user: A program on this computer is accepting connections from any network interface, not just this device.
+      manager: Wildcard listeners may support unintended remote exposure on shared networks.
+      technical: psutil reported a TCP/UDP LISTEN socket bound to 0.0.0.0 or ::.
+    what_to_do: Confirm whether this service needs to accept connections from other devices.
+    impact_zones: [network_exfiltration, system_posture]
+    severity: low
+    confidence: high
+    modified_score: 0
+    malicious_score: 10
+    attack_ids: [T1049]
+
+  - rule_id: NET-002
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Sensitive remote-access or administrative port listening
+    found: A socket is listening on a sensitive port such as RDP, SMB, WinRM, VNC, or Telnet.
+    why_it_matters:
+      user: A remote-access or file-sharing port is open on this computer.
+      manager: Exposed administrative ports increase lateral movement and brute-force surface.
+      technical: Local listening port matched the sensitive administrative port list.
+    what_to_do: Disable unused remote services or restrict access through Windows Firewall.
+    impact_zones: [system_posture, network_exfiltration]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 25
+    attack_ids: [T1021]
+    gate_failed: G6
+
+  - rule_id: NET-003
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Network socket owned by process in user-writable temp or download path
+    found: A process running from Temp, Downloads, or Public holds an active listening or established connection.
+    why_it_matters:
+      user: A program running out of a temporary or downloads folder is communicating over the network.
+      manager: Network-active executables in user-writable staging directories warrant review.
+      technical: Process executable path under Temp/Downloads/Public owns an active socket.
+    what_to_do: Inspect the owning program with Download Lens before trusting its network activity.
+    impact_zones: [network_exfiltration, execution_code]
+    severity: high
+    confidence: high
+    modified_score: 0
+    malicious_score: 50
+    attack_ids: [T1071]
+    gate_failed: G5
+
+  - rule_id: NET-004
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Socket with unresolvable process identity
+    found: An active socket could not be matched to a process image path due to permissions or short-lived exit.
+    why_it_matters:
+      user: Some network connections could not be linked to a specific program name without administrator rights.
+      manager: Unresolved socket ownership is an epistemic visibility gap recorded honestly.
+      technical: psutil net_connections reported pid=None or AccessDenied when querying exe path.
+    what_to_do: Re-run inspection with appropriate read permissions if full process mapping is required.
+    impact_zones: [system_posture]
+    severity: info
+    confidence: low
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []
+
+  - rule_id: NET-005
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Windows Firewall profile disabled
+    found: One or more Windows Defender Firewall profiles (Domain, Private, or Public) are turned off.
+    why_it_matters:
+      user: Part of the built-in Windows Firewall is turned off, leaving network ports less protected.
+      manager: Disabled firewall profiles violate baseline endpoint posture expectations.
+      technical: Windows Firewall policy registry EnableFirewall value is 0.
+    what_to_do: Re-enable the disabled Windows Firewall profile in Windows Security settings.
+    impact_zones: [system_posture, network_exfiltration]
+    severity: high
+    confidence: high
+    modified_score: 0
+    malicious_score: 30
+    attack_ids: [T1562.004]
+    gate_failed: G6
+
+  - rule_id: NET-006
+    rule_version: "1.0.0"
+    lens: network
+    engine: inspection
+    title: Elevated concurrent outbound connection count for single process
+    found: A single user-space process holds a high number of concurrent established outbound connections.
+    why_it_matters:
+      user: One program currently has many simultaneous remote connections open.
+      manager: High connection fan-out may support peer-to-peer traffic, browsers, or automated beaconing/scanning.
+      technical: Process exceeded the concurrent established remote socket threshold.
+    what_to_do: Confirm whether the program is a browser, updater, or expected network client.
+    impact_zones: [network_exfiltration]
+    severity: low
+    confidence: medium
+    modified_score: 0
+    malicious_score: 15
+    attack_ids: [T1071]

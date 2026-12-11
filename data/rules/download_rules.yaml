@@ -1,0 +1,209 @@
+version: "1.0.0"
+rules:
+  - rule_id: DL-001
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Known-good catalog match
+    found: Artifact SHA-256 matched the local offline known-good catalog.
+    why_it_matters:
+      user: This file hash matches a locally recorded baseline binary.
+      manager: Matching local known-good baselines helps prioritize unfamiliar files.
+      technical: SHA-256 hash matched an entry in known_good.sqlite.
+    what_to_do: No action needed if other verification gates pass.
+    impact_zones: [identity_provenance]
+    severity: info
+    confidence: high
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []
+
+  - rule_id: DL-002
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Authenticode signature invalid or tampered
+    found: Embedded Authenticode signature failed offline verification.
+    why_it_matters:
+      user: This program's digital signature is broken, which means the file may have been modified after signing.
+      manager: Invalid signatures fail integrity gate G2 and indicate possible tampering.
+      technical: WinVerifyTrust returned a non-zero verification error on a signed file.
+    what_to_do: Do not run this file; obtain a fresh copy from the original vendor.
+    impact_zones: [identity_provenance, file_integrity]
+    severity: high
+    confidence: high
+    modified_score: 65
+    malicious_score: 15
+    attack_ids: [T1553.002]
+    gate_failed: G2
+
+  - rule_id: DL-003
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Double extension or file-type mismatch
+    found: Filename extension conflicts with decoy suffix or detected magic bytes.
+    why_it_matters:
+      user: This file uses a misleading name or extension that could trick someone into opening a program by mistake.
+      manager: Extension masquerading may support social-engineering execution.
+      technical: Magic bytes or double-extension pattern disagreed with the apparent document extension.
+    what_to_do: Confirm what type of file this is before opening it.
+    impact_zones: [identity_provenance, execution_code]
+    severity: high
+    confidence: high
+    modified_score: 25
+    malicious_score: 40
+    attack_ids: [T1036.007]
+    gate_failed: G1
+
+  - rule_id: DL-004
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: High-entropy or packed executable structure
+    found: File or PE sections exhibit high entropy (>7.2) with packing or structural anomalies.
+    why_it_matters:
+      user: Parts of this file are compressed or scrambled so its internal contents cannot be reliably inspected.
+      manager: Packed artifacts limit static visibility and trigger cannot_inspect when inspection is blocked.
+      technical: Section Shannon entropy exceeded 7.2 alongside packer markers or section anomalies.
+    what_to_do: Treat the file cautiously and verify its publisher through a trusted source.
+    impact_zones: [file_integrity, execution_code]
+    severity: medium
+    confidence: medium
+    modified_score: 45
+    malicious_score: 20
+    attack_ids: [T1027.002]
+    gate_failed: G4
+
+  - rule_id: DL-005
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Unexplained PE overlay data
+    found: Extra bytes are appended past the end of defined PE sections and signature table.
+    why_it_matters:
+      user: Extra hidden data is attached to the end of this program, which could come from an installer or post-build modification.
+      manager: Unsigned overlays may support appended payloads or tampering.
+      technical: File length exceeds the highest PE section end plus security directory size.
+    what_to_do: Verify whether the file is a legitimate self-extracting installer from a trusted vendor.
+    impact_zones: [file_integrity]
+    severity: medium
+    confidence: medium
+    modified_score: 30
+    malicious_score: 10
+    attack_ids: [T1027]
+    gate_failed: G2
+
+  - rule_id: DL-006
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Sensitive Win32 API capability imports
+    found: PE import table references sensitive OS APIs that may support elevated capabilities.
+    why_it_matters:
+      user: This program includes system functions that could support networking, persistence, or memory access.
+      manager: Capability imports should match the software's expected purpose profile.
+      technical: Import table matched categorized Win32 API capability groups.
+    what_to_do: Confirm these capabilities make sense for what the program is supposed to do.
+    impact_zones: [execution_code, credentials_secrets, network_exfiltration]
+    severity: medium
+    confidence: medium
+    modified_score: 0
+    malicious_score: 35
+    attack_ids: [T1106]
+    gate_failed: G5
+
+  - rule_id: DL-007
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Suspicious embedded strings or command markers
+    found: Embedded strings contain command-line flags, URLs, or startup registry references.
+    why_it_matters:
+      user: Text inside this file mentions commands or startup locations that could change system behavior.
+      manager: Embedded script or persistence strings may support unauthorized execution or startup persistence.
+      technical: Static string extraction matched command/persistence indicators.
+    what_to_do: Review the technical string offsets and verify the software source.
+    impact_zones: [execution_code, persistence_startup]
+    severity: medium
+    confidence: medium
+    modified_score: 0
+    malicious_score: 30
+    attack_ids: [T1059]
+    gate_failed: G5
+
+  - rule_id: DL-008
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: YARA signature match
+    found: Artifact bytes matched an offline YARA signature rule.
+    why_it_matters:
+      user: This file matched a known threat or test signature in the local offline database.
+      manager: Malware-family or EICAR test matches fail policy gate G6 with critical severity.
+      technical: Pre-compiled YARA-X ruleset reported a deterministic pattern match.
+    what_to_do: Do not run this file and investigate how it arrived on the system.
+    impact_zones: [execution_code, file_integrity]
+    severity: critical
+    confidence: high
+    modified_score: 0
+    malicious_score: 95
+    attack_ids: [T1204]
+    gate_failed: G6
+    is_yara_malware_family: true
+
+  - rule_id: DL-009
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Archive structural bound or traversal violation
+    found: Archive exceeded nesting, compression ratio, uncompressed size, or path traversal bounds.
+    why_it_matters:
+      user: This archive contains unsafe paths or extreme compression that could overwhelm or misplace files on disk.
+      manager: Bounded archive checks prevent zip bombs and path traversal escapes.
+      technical: Archive inspection blocked expansion due to ratio, size, depth, or path traversal violation.
+    what_to_do: Do not extract this archive with standard tools.
+    impact_zones: [file_integrity]
+    severity: high
+    confidence: high
+    modified_score: 20
+    malicious_score: 45
+    attack_ids: [T1560]
+    gate_failed: G4
+
+  - rule_id: DL-010
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Software crack or tampering indicators
+    found: Filename or embedded strings contain keygen, patcher, or license-bypass indicators.
+    why_it_matters:
+      user: This file appears related to software cracks or patchers, which are frequently modified or bundled with unwanted code.
+      manager: Tampering indicators raise modified_score and violate provenance expectations.
+      technical: Crack/patcher keyword indicators matched filename or extracted strings.
+    what_to_do: Avoid running unofficial patchers or cracked software; use authorized installers.
+    impact_zones: [file_integrity, identity_provenance]
+    severity: medium
+    confidence: medium
+    modified_score: 55
+    malicious_score: 20
+    attack_ids: [T1553]
+    gate_failed: G6
+
+  - rule_id: DL-011
+    rule_version: "1.0.0"
+    lens: download
+    engine: inspection
+    title: Downloaded from Internet zone (Mark-of-the-Web)
+    found: NTFS Zone.Identifier indicates the file originated from an external or internet zone.
+    why_it_matters:
+      user: Windows marked this file as downloaded from the internet, so its origin deserves extra care if unsigned.
+      manager: ZoneId >= 3 combined with missing signatures informs provenance gate G3.
+      technical: Zone.Identifier ADS recorded ZoneId >= 3 with optional ReferrerUrl/HostUrl.
+    what_to_do: Confirm you recognize the download source before opening.
+    impact_zones: [identity_provenance]
+    severity: low
+    confidence: high
+    modified_score: 0
+    malicious_score: 5
+    attack_ids: [T1204.002]

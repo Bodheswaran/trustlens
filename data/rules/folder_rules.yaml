@@ -1,0 +1,133 @@
+version: "1.0.0"
+rules:
+  - rule_id: FOL-001
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: Disguised executable detected in folder
+    found: File uses a double extension or magic-byte mismatch relative to its filename.
+    why_it_matters:
+      user: A file in this folder looks like a document or image by name, but its contents are an executable program.
+      manager: Extension masquerading inside user folders may support accidental execution.
+      technical: Worker magic-byte header or double-extension check conflicted with filename suffix.
+    what_to_do: Inspect this file carefully before opening it.
+    impact_zones: [identity_provenance, execution_code]
+    severity: high
+    confidence: high
+    modified_score: 25
+    malicious_score: 40
+    attack_ids: [T1036.007]
+    gate_failed: G1
+
+  - rule_id: FOL-002
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: Hidden or system-attributed binary/script in scanned folder
+    found: Executable or script carries Windows hidden or system attributes inside the scanned folder.
+    why_it_matters:
+      user: An executable or script in this folder is marked hidden, which is unusual for normal user downloads.
+      manager: Hidden binaries in user directories may support stealthy persistence or staging.
+      technical: GetFileAttributesW reported FILE_ATTRIBUTE_HIDDEN or FILE_ATTRIBUTE_SYSTEM on an executable/script.
+    what_to_do: Review why this file is hidden in a user folder.
+    impact_zones: [persistence_startup, file_integrity]
+    severity: medium
+    confidence: high
+    modified_score: 15
+    malicious_score: 25
+    attack_ids: [T1564.001]
+    gate_failed: G6
+
+  - rule_id: FOL-003
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: Unverified script or executable present in folder
+    found: Script or unsigned executable without a known-good baseline match was found in the folder.
+    why_it_matters:
+      user: This folder contains a script or program whose publisher is not verified locally.
+      manager: Unverified scripts and executables in download/user folders represent common initial execution paths.
+      technical: File suffix belongs to script/executable set and did not match known_good.sqlite.
+    what_to_do: Verify the source of unfamiliar scripts or programs before running them.
+    impact_zones: [execution_code]
+    severity: low
+    confidence: high
+    modified_score: 0
+    malicious_score: 10
+    attack_ids: [T1059]
+
+  - rule_id: FOL-004
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: Uninspectable entry or symlink loop skipped during folder triage
+    found: Folder traversal skipped or failed on a symlink, reparse loop, oversized, or unreadable entry.
+    why_it_matters:
+      user: Some items in this folder could not be checked, so coverage is incomplete.
+      manager: Traversal bounds and symlink rejection protect against loops while recording honest gaps.
+      technical: Traversal policy rejected symlink/reparse point or worker reported cannot_inspect.
+    what_to_do: Review the skipped paths listed in Not Checked.
+    impact_zones: [file_integrity]
+    severity: low
+    confidence: high
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []
+    gate_failed: G4
+
+  - rule_id: FOL-005
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: High-entropy binary found in folder
+    found: File in folder exhibits high Shannon entropy (>7.2), suggesting compression, encryption, or packing.
+    why_it_matters:
+      user: One of the programs in this folder appears heavily compressed or scrambled.
+      manager: High-entropy executables limit static inspection visibility.
+      technical: Sampled byte entropy exceeded 7.2 bits/byte on an executable artifact.
+    what_to_do: Run a focused Download Lens check and verify the file's publisher.
+    impact_zones: [file_integrity]
+    severity: medium
+    confidence: medium
+    modified_score: 25
+    malicious_score: 15
+    attack_ids: [T1027]
+    gate_failed: G4
+
+  - rule_id: FOL-006
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: YARA match inside scanned folder
+    found: File inside the folder matched an offline YARA signature rule.
+    why_it_matters:
+      user: A file in this folder matched a known threat or test signature in the local database.
+      manager: YARA matches inside folder triage require immediate review.
+      technical: Pre-compiled YARA-X rules matched bytes in the scanned folder entry.
+    what_to_do: Do not run the flagged file and inspect it closely.
+    impact_zones: [execution_code, file_integrity]
+    severity: critical
+    confidence: high
+    modified_score: 0
+    malicious_score: 95
+    attack_ids: [T1204]
+    gate_failed: G6
+    is_yara_malware_family: true
+
+  - rule_id: FOL-007
+    rule_version: "1.0.0"
+    lens: folder
+    engine: inspection
+    title: Top folder triage review item
+    found: Prioritized item surfaced in the folder's top-3 review summary.
+    why_it_matters:
+      user: This item stands out as one of the highest-priority files to review in this folder.
+      manager: Highlighting the top 3 riskiest files focuses analyst triage.
+      technical: Ranked by combined severity and dual scores across folder findings.
+    what_to_do: Review this file first using Download or Document Lens.
+    impact_zones: [identity_provenance]
+    severity: info
+    confidence: high
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []

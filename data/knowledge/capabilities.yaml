@@ -1,0 +1,36 @@
+version: "1.0.0"
+entries:
+  - key: process_injection
+    title: Process memory manipulation APIs
+    capability_statement: Imported Win32 APIs such as VirtualAllocEx or WriteProcessMemory could support cross-process memory allocation or debugging.
+    user_summary: This program contains functions that can write into another running program's memory.
+    technical_note: PE import table contains memory allocation/injection APIs.
+    what_to_do: Confirm whether this program is an authorized debugger or development tool.
+
+  - key: credential_access
+    title: Credential store access APIs
+    capability_statement: Imported APIs such as CredEnumerateW or CryptUnprotectData may support reading stored credentials or DPAPI-protected secrets.
+    user_summary: This program contains functions that can read saved Windows credentials or protected secrets.
+    technical_note: PE import table references Windows Credential Manager or DPAPI functions.
+    what_to_do: Verify the publisher before running if credential access is unexpected.
+
+  - key: persistence
+    title: Startup persistence APIs
+    capability_statement: Registry or service-registration APIs have the ability to configure programs to start automatically with Windows.
+    user_summary: This program has functions that can add startup items or system services.
+    technical_note: Imports or strings reference Run keys, Task Scheduler, or Service Control Manager APIs.
+    what_to_do: Check whether automatic startup is expected for this software.
+
+  - key: network
+    title: Network communication APIs
+    capability_statement: Winsock or WinHTTP imports could support downloading updates, telemetry, or remote connections.
+    user_summary: This program can connect to networks or the internet.
+    technical_note: PE imports reference ws2_32.dll, winhttp.dll, or wininet.dll.
+    what_to_do: Verify network access aligns with the software's purpose.
+
+  - key: evasion
+    title: Anti-analysis or defense-evasion APIs
+    capability_statement: Timing, debugger-check, or dynamic loading APIs may support anti-tamper protection or analysis evasion.
+    user_summary: This program contains checks that can detect debuggers or load code dynamically.
+    technical_note: PE imports reference IsDebuggerPresent, VirtualProtect, or GetProcAddress-heavy resolution.
+    what_to_do: Prefer signed builds from verified publishers.

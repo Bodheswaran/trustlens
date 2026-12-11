@@ -1,0 +1,48 @@
+version: "1.0.0"
+
+purpose_profiles:
+  game:
+    description: Desktop game or launcher
+    expected_capabilities: [network, crypto, audio_graphics]
+    unexpected_capabilities: [credential_access, process_injection, persistence]
+  utility:
+    description: General desktop utility
+    expected_capabilities: [filesystem, network]
+    unexpected_capabilities: [process_injection, credential_access]
+  document:
+    description: Document or passive media file
+    expected_capabilities: []
+    unexpected_capabilities: [network, process_injection, credential_access, persistence, execution]
+  remote_admin:
+    description: Authorized remote administration tool
+    expected_capabilities: [network, crypto, service_control, filesystem]
+    unexpected_capabilities: [credential_access]
+  security_tool:
+    description: Security or diagnostic tool
+    expected_capabilities: [filesystem, process_inspection, network, crypto]
+    unexpected_capabilities: []
+
+combos:
+  - combo_id: COMBO-001
+    title: Process injection with network capability
+    required_capabilities: [process_injection, network]
+    severity: high
+    malicious_score_bonus: 30
+    capability_statement: Combining memory injection APIs with network APIs could support remote code staging or data transfer.
+    attack_ids: [T1055, T1071]
+
+  - combo_id: COMBO-002
+    title: Credential access with network capability
+    required_capabilities: [credential_access, network]
+    severity: high
+    malicious_score_bonus: 35
+    capability_statement: Combining credential-access APIs with network APIs may support unauthorized credential collection and transfer.
+    attack_ids: [T1555, T1041]
+
+  - combo_id: COMBO-003
+    title: Persistence with evasion or obfuscation
+    required_capabilities: [persistence, evasion]
+    severity: medium
+    malicious_score_bonus: 25
+    capability_statement: Combining startup persistence traits with evasion indicators has the ability to maintain hidden execution across reboots.
+    attack_ids: [T1547, T1027]

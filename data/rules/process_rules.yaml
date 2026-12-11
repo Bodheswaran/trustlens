@@ -1,0 +1,95 @@
+version: "1.0.0"
+rules:
+  - rule_id: PROC-001
+    rule_version: "1.0.0"
+    lens: process_context
+    engine: process_context
+    title: Running process from user-writable staging directory
+    found: Active process executable is located inside Temp, Downloads, or Users\\Public.
+    why_it_matters:
+      user: A program is currently running directly out of a temporary or downloads folder.
+      manager: Long-lived processes running from staging paths may support unauthorized execution.
+      technical: Process image path matched staging folder pattern.
+    what_to_do: Inspect the executable file with Download Lens and verify its publisher.
+    impact_zones: [execution_code]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 30
+    attack_ids: [T1204]
+    gate_failed: G5
+
+  - rule_id: PROC-002
+    rule_version: "1.0.0"
+    lens: process_context
+    engine: process_context
+    title: Unsigned process holding active network socket
+    found: An active process without verified Authenticode signature holds a listening or outbound socket.
+    why_it_matters:
+      user: An unverified running program is communicating over the network.
+      manager: Unsigned network-active processes warrant provenance confirmation.
+      technical: Process image path failed or lacked Authenticode signature while owning an inet socket.
+    what_to_do: Verify the publisher of the program if you did not expect it to use the network.
+    impact_zones: [network_exfiltration, identity_provenance]
+    severity: medium
+    confidence: medium
+    modified_score: 0
+    malicious_score: 25
+    attack_ids: [T1071]
+    gate_failed: G3
+
+  - rule_id: PROC-003
+    rule_version: "1.0.0"
+    lens: process_context
+    engine: process_context
+    title: Script interpreter spawned by office or document application
+    found: A shell or script interpreter (cmd, powershell, wscript, mshta) has a document/browser parent process.
+    why_it_matters:
+      user: A document viewer or browser started a command-line or script program.
+      manager: Office-to-shell parent-child chains are a common execution pattern worth reviewing.
+      technical: Process parent/child correlation (verified with PID+start_time) matched suspicious interpreter spawn.
+    what_to_do: Confirm whether you intentionally ran an administrative script or macro.
+    impact_zones: [execution_code]
+    severity: high
+    confidence: high
+    modified_score: 0
+    malicious_score: 55
+    attack_ids: [T1059]
+    gate_failed: G5
+
+  - rule_id: PROC-004
+    rule_version: "1.0.0"
+    lens: process_context
+    engine: process_context
+    title: PID reuse detected on parent process correlation
+    found: Recorded parent PID has a start time newer than the child process, indicating PID reuse.
+    why_it_matters:
+      user: The original parent program already exited and Windows reassigned its ID number to a newer program.
+      manager: TrustLens avoided false parent-child attribution by checking process start timestamps.
+      technical: Parent process create_time > child process create_time; parent link marked unconfirmed.
+    what_to_do: No action required; informational forensic accuracy notice.
+    impact_zones: [system_posture]
+    severity: info
+    confidence: high
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []
+
+  - rule_id: PROC-005
+    rule_version: "1.0.0"
+    lens: process_context
+    engine: process_context
+    title: Running service uses user-writable or unquoted binary path
+    found: A Windows service references an executable in a user-writable directory or an unquoted path with spaces.
+    why_it_matters:
+      user: A Windows background service uses a folder or path layout that could be risky.
+      manager: Unquoted or user-writable service paths weaken system integrity boundaries.
+      technical: Service binpath matched unquoted-space or user-writable path check.
+    what_to_do: Verify the service configuration and vendor software updates.
+    impact_zones: [persistence_startup, system_posture]
+    severity: medium
+    confidence: medium
+    modified_score: 0
+    malicious_score: 25
+    attack_ids: [T1574.009]
+    gate_failed: G5

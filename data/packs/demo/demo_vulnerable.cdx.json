@@ -1,0 +1,64 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:9dfb21b1-aa0b-4f21-9f3e-cb096f726671",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T11:49:20.822651+00:00",
+    "component": {
+      "type": "application",
+      "bom-ref": "demo-app@1.0.0",
+      "name": "demo-app",
+      "version": "1.0.0",
+      "purl": "pkg:generic/demo-app@1.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "widget-lib@1.4.2",
+      "name": "widget-lib",
+      "version": "1.4.2",
+      "publisher": "acme",
+      "purl": "pkg:pypi/widget-lib@1.4.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urllib3@2.2.2",
+      "name": "urllib3",
+      "version": "2.2.2",
+      "purl": "pkg:pypi/urllib3@2.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "demo-app@1.0.0",
+      "dependsOn": [
+        "widget-lib@1.4.2",
+        "urllib3@2.2.2"
+      ]
+    },
+    {
+      "ref": "widget-lib@1.4.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "urllib3@2.2.2",
+      "dependsOn": []
+    }
+  ]
+}

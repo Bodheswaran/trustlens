@@ -1,0 +1,28 @@
+{
+  "feed_name": "TrustLens Synthetic & Historical Demo CVE Pack",
+  "disclaimer": "Demo offline intelligence pack for local testing only.",
+  "cves": [
+    {
+      "cve_id": "CVE-2026-9001",
+      "vendor": "acme",
+      "product": "widget-lib",
+      "purl_prefix": "pkg:pypi/widget-lib",
+      "min_version": "1.0.0",
+      "max_version_exclusive": "2.0.0",
+      "severity": "high",
+      "source_record": "DEMO-SYNTH-2026-9001",
+      "summary": "Synthetic test CVE for demo SBOM component widget-lib (< 2.0.0)."
+    },
+    {
+      "cve_id": "CVE-2023-36464",
+      "vendor": "py-pdf",
+      "product": "pypdf",
+      "purl_prefix": "pkg:pypi/pypdf",
+      "min_version": "1.0.0",
+      "max_version_exclusive": "3.17.0",
+      "severity": "medium",
+      "source_record": "DEMO-HIST-2023-36464",
+      "summary": "Historical pypdf resource-exhaustion reference entry (< 3.17.0)."
+    }
+  ]
+}

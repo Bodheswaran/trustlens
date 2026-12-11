@@ -1,0 +1,14 @@
+version: "1.0.0"
+trace_templates:
+  score_increase:
+    title: "Why did this score increase?"
+    modified_intro: "The modification score reflects tampering, broken signatures, packing, or disguised naming indicators."
+    malicious_intro: "The capability/threat score reflects risky behaviors, suspicious APIs, macros, or signature matches that could support unwanted activity."
+    zero_note: "Neither score increased because no tampering or risky capability rules matched within the checked scope."
+  gate_status:
+    title: "Which gate failed?"
+    all_passed_note: "All applicable verification gates passed under the active deterministic ruleset."
+    partial_note: "No gate failed hard, though one or more gates could not be cryptographically verified."
+  not_checked:
+    title: "What was not checked?"
+    intro: "TrustLens operates offline and read-only; the following areas were intentionally outside this scan's coverage:"

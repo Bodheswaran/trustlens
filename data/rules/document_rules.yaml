@@ -1,0 +1,152 @@
+version: "1.0.0"
+rules:
+  - rule_id: DOC-001
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: Office document contains macros
+    found: Embedded VBA or XLM macro code was found inside the document.
+    why_it_matters:
+      user: This document contains runnable macro code, which could automate tasks or execute commands if enabled.
+      manager: Macro-enabled documents carry higher execution risk than passive documents.
+      technical: oletools VBA_Parser detected macro streams inside the document.
+    what_to_do: Keep macros disabled unless you expected automation from a verified sender.
+    impact_zones: [execution_code]
+    severity: low
+    confidence: high
+    modified_score: 0
+    malicious_score: 15
+    attack_ids: [T1204.002]
+
+  - rule_id: DOC-002
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: Auto-executing macro trigger detected
+    found: Macro code contains an automatic startup trigger such as AutoOpen or Document_Open.
+    why_it_matters:
+      user: This macro is set up to run automatically as soon as the document is opened with macros enabled.
+      manager: Auto-exec macros increase unintentional code execution risk.
+      technical: oletools reported auto-exec trigger keywords in VBA/XLM streams.
+    what_to_do: Do not enable content until the macro code and sender are verified.
+    impact_zones: [execution_code, persistence_startup]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 35
+    attack_ids: [T1059.005]
+    gate_failed: G5
+
+  - rule_id: DOC-003
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: Macro references suspicious execution or download APIs
+    found: Macro code references shell, WScript, PowerShell, or download APIs.
+    why_it_matters:
+      user: The macro inside this document contains commands that could run programs or fetch external data.
+      manager: Shell or network APIs in document macros may support staged payload delivery.
+      technical: oletools flagged suspicious macro keywords (Shell, CreateObject, PowerShell, URLDownload).
+    what_to_do: Leave macros disabled and verify with the sender through another channel.
+    impact_zones: [execution_code, network_exfiltration]
+    severity: high
+    confidence: high
+    modified_score: 0
+    malicious_score: 60
+    attack_ids: [T1059.005, T1105]
+    gate_failed: G5
+
+  - rule_id: DOC-004
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: External remote template or relationship link
+    found: OOXML document references an external TargetMode relationship URL or UNC path.
+    why_it_matters:
+      user: Opening this document could attempt to fetch a template or resource from an external location.
+      manager: Remote template injection can load external code without local macros.
+      technical: OOXML .rels XML specifies TargetMode="External" with a remote or UNC target.
+    what_to_do: Open only in Protected View and confirm the external host is trusted.
+    impact_zones: [network_exfiltration, execution_code]
+    severity: high
+    confidence: high
+    modified_score: 10
+    malicious_score: 50
+    attack_ids: [T1221]
+    gate_failed: G5
+
+  - rule_id: DOC-005
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: Embedded OLE object or package in document
+    found: Document contains an embedded OLE object or binary package stream.
+    why_it_matters:
+      user: Another file or program is embedded inside this document.
+      manager: Embedded OLE packages may support hidden executable or script delivery.
+      technical: Detected OOXML embeddings/oleObject entries or OLE2 embedded stream markers.
+    what_to_do: Do not click or extract embedded objects unless expected.
+    impact_zones: [execution_code, file_integrity]
+    severity: medium
+    confidence: medium
+    modified_score: 10
+    malicious_score: 30
+    attack_ids: [T1566.001]
+    gate_failed: G5
+
+  - rule_id: DOC-006
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: DDE or command formula indicator in document
+    found: Document contains DDE/DDEAUTO or command-style spreadsheet formula markers.
+    why_it_matters:
+      user: This document includes a dynamic formula link that could launch an external program.
+      manager: DDE formulas may support command execution without VBA macros.
+      technical: Detected DDE, DDEAUTO, or =cmd| formula strings inside document XML/streams.
+    what_to_do: Do not accept prompts to update external links or run applications.
+    impact_zones: [execution_code]
+    severity: high
+    confidence: high
+    modified_score: 10
+    malicious_score: 55
+    attack_ids: [T1559.002]
+    gate_failed: G5
+
+  - rule_id: DOC-007
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: PDF active content or action keywords
+    found: PDF contains active action keywords such as /JavaScript, /OpenAction, /Launch, /EmbeddedFile, or /URI.
+    why_it_matters:
+      user: This PDF includes interactive scripts, automatic actions, or external links beyond passive text.
+      manager: PDF /Launch, /JS, and /OpenAction objects warrant review before opening in permissive readers.
+      technical: Deterministic PDF object and raw keyword scan matched active PDF actions.
+    what_to_do: Open in a hardened viewer with JavaScript disabled and avoid clicking unexpected links.
+    impact_zones: [execution_code, network_exfiltration]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 35
+    attack_ids: [T1204.002]
+    gate_failed: G5
+
+  - rule_id: DOC-008
+    rule_version: "1.0.0"
+    lens: document
+    engine: inspection
+    title: Encrypted or malformed document cannot be inspected
+    found: Document is password-encrypted or structurally malformed so contents could not be parsed.
+    why_it_matters:
+      user: This document is locked or damaged, so its internal contents could not be checked.
+      manager: Encrypted or malformed containers block static visibility and return cannot_inspect.
+      technical: Document parser reported encryption or structural parse error.
+    what_to_do: Inspect only after obtaining an unencrypted copy or verifying origin directly.
+    impact_zones: [file_integrity]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 0
+    attack_ids: []
+    gate_failed: G4

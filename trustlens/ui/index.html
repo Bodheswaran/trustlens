@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLens — Offline Endpoint Security Workstation</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true">
+        <span class="orb-core"></span>
+      </div>
+      <div>
+        <h1 id="app-title">TrustLens</h1>
+        <p class="subtitle">Offline-First, Read-Only Security &amp; Investigation Workstation</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="inspect">Inspect</button>
+      <button class="tab-btn" data-tab="cases">Cases &amp; Timeline</button>
+      <button class="tab-btn" data-tab="sbom">SBOM</button>
+      <button class="tab-btn" data-tab="compliance">Compliance</button>
+      <button class="tab-btn" data-tab="history">History</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </nav>
+
+    <div class="view-toggle">
+      <label class="switch-label">
+        <input type="checkbox" id="technical-toggle" />
+        <span class="switch-track"></span>
+        <span>Technical View</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="token-banner" class="banner warning hidden">
+      <div>
+        <strong>Session token required:</strong> Double-click <code>Start_TrustLens.bat</code> or paste the local session token.
+      </div>
+      <div class="token-input-row">
+        <input id="manual-token-input" type="password" placeholder="Paste session token" />
+        <button id="save-token-btn" class="btn secondary">Connect</button>
+      </div>
+    </section>
+
+    <section id="tab-inspect" class="tab-panel active">
+      <section class="workspace-intro" aria-labelledby="workspace-heading">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="status-dot"></span> LOCAL-FIRST SECURITY WORKSPACE</div>
+          <h2 id="workspace-heading">See the signals.<br /><span>Understand the risk.</span></h2>
+          <p>Inspect files and endpoint signals with clear explanations, offline checks, and a strictly read-only workflow.</p>
+          <div class="intro-tags" aria-label="Workspace properties">
+            <span><b>01</b> Offline by design</span>
+            <span><b>02</b> Read-only inspection</span>
+            <span><b>03</b> Human-readable results</span>
+          </div>
+        </div>
+        <div class="intro-visual" aria-hidden="true">
+          <div class="visual-grid"></div>
+          <div class="visual-orbit orbit-a"></div>
+          <div class="visual-orbit orbit-b"></div>
+          <div class="visual-core"><span class="visual-core-inner">TL</span></div>
+          <span class="visual-spark spark-a"></span>
+          <span class="visual-spark spark-b"></span>
+          <div class="visual-caption"><span class="status-dot"></span> ANALYSIS STAYS ON THIS DEVICE</div>
+        </div>
+      </section>
+
+      <div class="card glass-card scan-panel">
+        <div class="row-between">
+          <div>
+            <h2>Choose Inspection Lens</h2>
+            <p class="muted">Click a tile to select, or <strong>double-click any tile</strong> to pick &amp; inspect immediately.</p>
+          </div>
+          <span class="offline-pill">100% Offline &bull; Read-Only</span>
+        </div>
+
+        <div class="lens-grid" id="lens-grid" role="radiogroup" aria-label="Inspection lenses">
+          <button type="button" class="lens-tile active" data-lens="download" data-needs="file">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4.5 7.7 12 12l7.5-4.3M12 12v8.5M8 5.3l8 4.6"/></svg></span>
+            <strong>Download / File</strong>
+            <span class="lens-sub">EXE, DLL, ZIP, Scripts</span>
+          </button>
+          <button type="button" class="lens-tile" data-lens="document" data-needs="file">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1ZM14 4v4h4M8 12h8M8 16h8"/></svg></span>
+            <strong>Document</strong>
+            <span class="lens-sub">PDF, Word, Excel, Macros</span>
+          </button>
+          <button type="button" class="lens-tile" data-lens="folder" data-needs="folder">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.8 9h16.4"/></svg></span>
+            <strong>Folder Triage</strong>
+            <span class="lens-sub">Quick multi-file scan</span>
+          </button>
+          <button type="button" class="lens-tile" data-lens="network" data-needs="none">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/></svg></span>
+            <strong>Network Posture</strong>
+            <span class="lens-sub">Sockets &amp; Firewall</span>
+          </button>
+          <button type="button" class="lens-tile" data-lens="posture" data-needs="none">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.5-3.3 7.7-8 9.5-4.7-1.8-8-5-8-9.5V6zM8.5 12l2.2 2.2 4.8-5"/></svg></span>
+            <strong>Endpoint Posture</strong>
+            <span class="lens-sub">Defender, UAC, Startup</span>
+          </button>
+          <button type="button" class="lens-tile" data-lens="processes" data-needs="none">
+            <span class="lens-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="9" y="14" width="6" height="6" rx="1.5"/><path d="M7 10v2h10v-2M12 12v2"/></svg></span>
+            <strong>Processes &amp; Services</strong>
+            <span class="lens-sub">Live PID &amp; Signers</span>
+          </button>
+        </div>
+
+        <div id="picker-zone" class="picker-zone" title="Double-click to open file/folder explorer popup">
+          <div class="picker-info">
+            <div class="picker-badge" id="picker-badge">FILE</div>
+            <div>
+              <div class="picker-title" id="selected-target-name">No file selected yet</div>
+              <div class="muted picker-sub" id="selected-target-path">Click "Choose File…" or double-click here to open the Explorer window</div>
+              <span class="drop-hint">Choose a local item, or drop one here for guidance</span>
+            </div>
+          </div>
+          <div class="picker-actions">
+            <button type="button" id="browse-target-btn" class="btn secondary">Choose File&hellip;</button>
+            <button type="button" id="toggle-manual-path-btn" class="btn ghost" title="Enter path manually">Edit Path</button>
+          </div>
+        </div>
+
+        <div id="manual-path-row" class="manual-path-row hidden">
+          <input id="scan-path" type="text" placeholder="Optional: paste a local file or folder path" />
+        </div>
+
+        <div class="scan-footer-bar">
+          <div id="profile-wrap" class="profile-wrap">
+            <label for="scan-profile" class="muted">Software Purpose</label>
+            <select id="scan-profile">
+              <option value="utility">Utility</option>
+              <option value="game">Game</option>
+              <option value="document">Document</option>
+              <option value="remote_admin">Remote Admin</option>
+              <option value="security_tool">Security Tool</option>
+            </select>
+          </div>
+          <div class="action-wrap">
+            <span id="scan-status" class="muted"></span>
+            <button id="run-scan-btn" class="btn primary glow-btn">Inspect Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated scanning radar state -->
+      <div id="scanning-overlay" class="card glass-card scanning-card hidden" aria-live="polite">
+        <div class="radar-wrap" aria-hidden="true">
+          <div class="radar-ring"></div>
+          <div class="radar-ring delay"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-dot"></div>
+          <div class="scan-progress-ring"></div>
+        </div>
+        <div>
+          <span class="scan-kicker">LOCAL INSPECTION IN PROGRESS</span>
+          <h3 id="scanning-headline">Inspecting inside isolated worker&hellip;</h3>
+          <p class="muted">Running read-only checks on this device. This can take a moment.</p>
+        </div>
+      </div>
+
+      <div id="result-area" class="hidden">
+        <div id="data-age-banner" class="banner info fade-in"></div>
+
+        <div id="verdict-banner" class="card glass-card verdict-card fade-in">
+          <div class="verdict-header">
+            <div>
+              <span id="verdict-badge" class="verdict-pill">no_known_threats</span>
+              <h2 id="verdict-headline">Review complete</h2>
+            </div>
+            <div class="export-actions">
+              <button id="export-html-btn" class="btn secondary">Export HTML</button>
+              <button id="export-json-btn" class="btn secondary">Export JSON</button>
+            </div>
+          </div>
+          <p id="verdict-plain-summary"></p>
+          <p class="muted" id="meta-line"></p>
+        </div>
+
+        <!-- SIMPLE VIEW (default) -->
+        <div id="simple-view">
+          <div class="grid-two">
+            <div class="card glass-card fade-in">
+              <h3>7-Zone Impact Map</h3>
+              <div id="impact-map-container"></div>
+            </div>
+            <div class="card glass-card fade-in">
+              <h3>Top Issues &amp; What To Do</h3>
+              <div id="top-issues-list"></div>
+            </div>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>What Was Not Checked</h3>
+            <ul id="simple-not-checked"></ul>
+          </div>
+        </div>
+
+        <!-- TECHNICAL VIEW (toggleable) -->
+        <div id="technical-view" class="hidden">
+          <div class="card glass-card fade-in">
+            <h3>Dual Scores &amp; Coverage</h3>
+            <div id="tech-scores"></div>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>Verification Gates (G1–G6)</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>Gate</th><th>Name</th><th>Status</th><th>Summary</th></tr>
+              </thead>
+              <tbody id="tech-gates-body"></tbody>
+            </table>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>Investigation Trace Cards</h3>
+            <div id="tech-trace-cards"></div>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>Stories (ATT&amp;CK Chaining)</h3>
+            <div id="tech-stories"></div>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>Bounded Relationship Graph (max 100 nodes / 200 edges)</h3>
+            <div id="tech-graph-container"></div>
+          </div>
+          <div class="card glass-card fade-in">
+            <h3>All Technical Findings, Rule IDs &amp; Evidence Offsets</h3>
+            <div id="tech-findings"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-cases" class="tab-panel">
+      <div class="card glass-card">
+        <h2>Investigation Cases &amp; Cross-Scan Timeline</h2>
+        <p class="muted">Group multiple scans into a case, add analyst notes, and compare changes across time.</p>
+        <div class="case-create-row">
+          <input id="case-title-input" type="text" placeholder="Case title (e.g. Friday Download Triage)" />
+          <input id="case-desc-input" type="text" placeholder="Optional case summary" />
+          <button id="create-case-btn" class="btn primary">Create Case</button>
+        </div>
+        <div id="cases-empty-guide" class="banner info hidden">
+          <div>
+            <strong>No investigation cases yet.</strong>
+            <ol class="guide-steps">
+              <li>Run an inspection on the <strong>Inspect</strong> or <strong>SBOM</strong> tab.</li>
+              <li>Enter a case title above and click <strong>Create Case</strong> (your latest scan attaches automatically).</li>
+              <li>Double-click any case card to review its timeline diff, relationship graph, and export a single-file dossier.</li>
+            </ol>
+          </div>
+        </div>
+        <div id="cases-list" class="muted"></div>
+        <div id="case-detail" class="hidden">
+          <h3 id="case-detail-title"></h3>
+          <div id="case-timeline-view"></div>
+          <div id="case-graph-view"></div>
+          <div class="case-toolbar">
+            <div class="case-toolbar-row case-note-row">
+              <input id="case-note-input" type="text" placeholder="Add analyst note" />
+              <button id="add-case-note-btn" class="btn secondary">Save Note</button>
+            </div>
+            <div class="case-toolbar-row case-export-row">
+              <button id="export-case-html-btn" class="btn secondary">Export Case HTML Dossier</button>
+              <button id="export-case-json-btn" class="btn secondary">Export Case JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-sbom" class="tab-panel">
+      <div class="card glass-card">
+        <h2>SBOM Supply-Chain Inspection (SPDX / CycloneDX JSON)</h2>
+        <p class="muted">Choose an SBOM JSON file or double-click the picker box to inventory components.</p>
+        <div id="sbom-picker-zone" class="picker-zone" title="Double-click to choose SBOM file">
+          <div class="picker-info">
+            <div class="picker-badge">SBOM</div>
+            <div>
+              <div class="picker-title" id="sbom-selected-name">No SBOM file selected</div>
+              <div class="muted picker-sub" id="sbom-selected-path">Click "Choose SBOM File…" or double-click here</div>
+            </div>
+          </div>
+          <div class="picker-actions">
+            <button type="button" id="browse-sbom-btn" class="btn secondary">Choose SBOM File&hellip;</button>
+            <button type="button" id="run-sbom-btn" class="btn primary">Analyze SBOM</button>
+          </div>
+        </div>
+        <input id="sbom-path-input" type="hidden" />
+        <p id="sbom-status" class="muted"></p>
+        <p id="sbom-pack-provenance" class="muted sbom-provenance hidden"></p>
+        <div id="sbom-cve-warning" class="banner warning hidden">
+          <span><strong>No offline CVE intelligence packs are loaded.</strong> Components were inventoried, but vulnerability matching was not performed. Import a signed CVE pack in <button type="button" id="sbom-goto-settings-link" class="inline-link">Settings</button> to enable offline matching.</span>
+        </div>
+        <div id="sbom-components-box"></div>
+      </div>
+    </section>
+
+    <section id="tab-compliance" class="tab-panel">
+      <div class="card glass-card">
+        <div class="row-between">
+          <div>
+            <h2>Compliance Evidence Mapping (CIS, NIST CSF, ISO 27001)</h2>
+            <p class="muted" id="compliance-disclaimer">This is deterministic technical evidence mapping, never formal compliance or audit certification.</p>
+          </div>
+          <div class="picker-actions">
+            <button id="run-compliance-btn" class="btn secondary">Refresh Mapping</button>
+            <button id="export-compliance-html-btn" class="btn primary">Export Compliance Dossier</button>
+            <button id="export-compliance-json-btn" class="btn secondary">Export JSON</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Framework</th><th>Control</th><th>Title</th><th>Status</th><th>Rationale</th></tr></thead>
+          <tbody id="compliance-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab-panel">
+      <div class="card glass-card">
+        <div class="row-between">
+          <div>
+            <h2>Local Scan History</h2>
+            <p class="muted">Double-click any row to reopen its full report.</p>
+          </div>
+          <div class="picker-actions">
+            <input id="history-filter-input" type="search" placeholder="Filter by target, lens, or verdict..." />
+            <button id="refresh-history-btn" class="btn secondary">Refresh</button>
+            <button id="clear-history-btn" class="btn danger">Clear All History</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Completed</th><th>Scope</th><th>Target</th><th>Verdict</th><th>Severity</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-panel">
+      <div class="card glass-card">
+        <h2>Workstation Settings &amp; Offline Status</h2>
+        <div class="settings-form-row">
+          <label class="profile-wrap">
+            <span class="muted">Default Software Purpose Profile</span>
+            <select id="settings-profile">
+              <option value="utility">Utility</option>
+              <option value="game">Game</option>
+              <option value="document">Document</option>
+              <option value="remote_admin">Remote Admin</option>
+              <option value="security_tool">Security Tool</option>
+            </select>
+          </label>
+          <button id="save-settings-btn" class="btn primary">Save Settings</button>
+          <button id="import-pack-btn" class="btn secondary">Import Signed Pack&hellip;</button>
+        </div>
+        <div id="settings-status" class="muted"></div>
+        <hr class="divider" />
+        <h3>Offline Intelligence &amp; Policy Status</h3>
+        <div id="settings-status-cards" class="status-cards-grid"></div>
+        <div id="settings-tech-json-wrap" class="hidden">
+          <h4>Raw Configuration &amp; Pack Metadata (Technical View)</h4>
+          <pre id="pack-status-box" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="permanent-footer">
+    <p id="permanent-disclaimer">
+      This tool is a second opinion, not a guarantee. It checks for known threats and risky traits only.
+    </p>
+  </footer>
+
+  <script src="/static/impact_map.js"></script>
+  <script src="/static/graph_view.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

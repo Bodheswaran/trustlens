@@ -1,0 +1,96 @@
+version: "1.0.0"
+rules:
+  - rule_id: POS-001
+    rule_version: "1.0.0"
+    lens: endpoint_posture
+    engine: endpoint_posture
+    title: Windows Firewall profile disabled
+    found: One or more Windows Firewall profiles are disabled.
+    why_it_matters:
+      user: Turning off the built-in firewall leaves network ports exposed on local or public networks.
+      manager: Disabled firewall profiles reduce host-level network isolation.
+      technical: EnableFirewall registry flag was 0 for one or more profiles.
+    what_to_do: Re-enable the disabled firewall profile in Windows Security.
+    impact_zones: [system_posture, network_exfiltration]
+    severity: high
+    confidence: high
+    modified_score: 0
+    malicious_score: 25
+    attack_ids: [T1562.004]
+    gate_failed: G6
+
+  - rule_id: POS-002
+    rule_version: "1.0.0"
+    lens: endpoint_posture
+    engine: endpoint_posture
+    title: Windows Defender real-time protection disabled
+    found: Windows Defender DisableRealtimeMonitoring policy or status indicates real-time protection is off.
+    why_it_matters:
+      user: Built-in real-time malware protection appears turned off.
+      manager: Disabled endpoint AV protection increases exposure unless another active AV is installed.
+      technical: Windows Defender Real-Time Protection registry value DisableRealtimeMonitoring is 1.
+    what_to_do: Confirm an authorized endpoint security solution is active or re-enable Defender.
+    impact_zones: [system_posture]
+    severity: high
+    confidence: medium
+    modified_score: 0
+    malicious_score: 20
+    attack_ids: [T1562.001]
+    gate_failed: G6
+
+  - rule_id: POS-003
+    rule_version: "1.0.0"
+    lens: endpoint_posture
+    engine: endpoint_posture
+    title: User Account Control (UAC) weakened or disabled
+    found: UAC EnableLUA is disabled or ConsentPromptBehaviorAdmin is set to elevate without prompting.
+    why_it_matters:
+      user: Windows confirmation prompts for administrator changes are weakened or turned off.
+      manager: Disabled UAC lowers the boundary between standard user actions and system-wide changes.
+      technical: Policies\System EnableLUA == 0 or ConsentPromptBehaviorAdmin == 0.
+    what_to_do: Restore default UAC prompting in Windows User Account Control settings.
+    impact_zones: [system_posture, execution_code]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 15
+    attack_ids: [T1548.002]
+    gate_failed: G6
+
+  - rule_id: POS-004
+    rule_version: "1.0.0"
+    lens: endpoint_posture
+    engine: endpoint_posture
+    title: Startup or Run key points to user-writable staging path
+    found: A startup folder item or Run/RunOnce entry launches an executable or script from Temp, Downloads, or AppData.
+    why_it_matters:
+      user: A program stored in a temporary or user folder is configured to start automatically when you sign in.
+      manager: Startup persistence pointing to user-writable directories warrants verification.
+      technical: Startup/Run entry command references a user-writable staging or AppData path.
+    what_to_do: Inspect the referenced file and remove unrecognized startup items via Task Manager.
+    impact_zones: [persistence_startup, execution_code]
+    severity: medium
+    confidence: high
+    modified_score: 0
+    malicious_score: 30
+    attack_ids: [T1547.001]
+    gate_failed: G5
+
+  - rule_id: POS-005
+    rule_version: "1.0.0"
+    lens: endpoint_posture
+    engine: endpoint_posture
+    title: Scheduled task or service binary in user-writable path or unquoted path
+    found: A Windows service or scheduled task references a binary in a user-writable directory or an unquoted multi-word path.
+    why_it_matters:
+      user: A background service or scheduled task runs from a user folder or uses an ambiguous path.
+      manager: User-writable or unquoted service paths may support privilege escalation or persistence.
+      technical: Service binpath or scheduled task entry matched unquoted path or user-writable directory heuristic.
+    what_to_do: Verify the publisher of the service or task binary.
+    impact_zones: [persistence_startup, system_posture]
+    severity: medium
+    confidence: medium
+    modified_score: 0
+    malicious_score: 30
+    attack_ids: [T1574.009, T1053.005]
+    gate_failed: G5

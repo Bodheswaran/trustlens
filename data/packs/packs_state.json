@@ -1,0 +1,13 @@
+{
+  "packs": {
+    "demo-offline-cve": {
+      "pack_id": "demo-offline-cve",
+      "pack_version": "1.0.0",
+      "previous_version": null,
+      "active_dir": "data\\packs\\active\\demo-offline-cve",
+      "rollback_dir": null,
+      "installed_at": "2026-12-11T10:32:02.494252+00:00",
+      "expires_at": "2027-12-11T10:23:11.546729+00:00"
+    }
+  }
+}

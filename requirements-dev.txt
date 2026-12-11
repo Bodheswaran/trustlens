@@ -1,0 +1,6 @@
+# TrustLens development, API test client, and verification dependencies
+-r requirements.txt
+httpx==0.29.0
+hypothesis==6.171.0
+pytest==9.2.0
+pytest-cov==7.1.0

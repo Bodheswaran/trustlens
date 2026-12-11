@@ -1,0 +1,72 @@
+version: "1.0.0"
+disclaimer: "This is deterministic technical evidence mapping, never formal compliance or audit certification."
+frameworks:
+  CIS:
+    version: "8.0"
+    controls:
+      - control_id: CIS-4.4
+        title: Implement and Manage a Firewall on End-User Devices
+        required_scopes: [endpoint_posture, network_lens]
+        gap_rule_ids: [POS-001, NET-005]
+        supporting_observations: [posture_firewall, network_socket_and_firewall_snapshot]
+      - control_id: CIS-10.1
+        title: Deploy and Maintain Anti-Malware Software
+        required_scopes: [endpoint_posture]
+        gap_rule_ids: [POS-002]
+        supporting_observations: [posture_defender]
+      - control_id: CIS-2.3
+        title: Address Unauthorized Software & Unverified Executables
+        required_scopes: [download_lens, folder_lens, process_context]
+        gap_rule_ids: [DL-002, DL-008, DL-010, FOL-001, FOL-006, PROC-001]
+        review_rule_ids: [DL-005, DL-006, FOL-003, PROC-002]
+      - control_id: CIS-7.1
+        title: Establish and Maintain a Vulnerability Management Process
+        requires_cve_pack: true
+        required_scopes: [vulnerability_cve, sbom_supply_chain]
+        gap_rule_ids: [CVE-001, SBOM-001]
+        supporting_observations: [cve_match_results, sbom_parsed]
+
+  NIST_CSF:
+    version: "2.0"
+    controls:
+      - control_id: PR.AA-05
+        title: Access Permissions & Least Privilege (UAC / Service Paths)
+        required_scopes: [endpoint_posture, process_context]
+        gap_rule_ids: [POS-003, POS-005, PROC-005]
+        supporting_observations: [posture_uac, posture_services]
+      - control_id: PR.PS-05
+        title: Installation and Execution of Unauthorized Software Controlled
+        required_scopes: [download_lens, document_lens, folder_lens]
+        gap_rule_ids: [DL-003, DL-008, DOC-003, DOC-004, DOC-006, FOL-001]
+        review_rule_ids: [DOC-001, DOC-007, FOL-003]
+      - control_id: ID.RA-01
+        title: Vulnerabilities in Assets are Identified and Recorded
+        requires_cve_pack: true
+        required_scopes: [vulnerability_cve, sbom_supply_chain]
+        gap_rule_ids: [CVE-001, SBOM-001]
+        supporting_observations: [cve_match_results, sbom_parsed]
+
+  ISO_27001:
+    version: "2022"
+    controls:
+      - control_id: A.8.7
+        title: Protection Against Malware
+        required_scopes: [endpoint_posture, download_lens, document_lens]
+        gap_rule_ids: [POS-002, DL-008, DOC-003]
+        supporting_observations: [posture_defender]
+      - control_id: A.8.8
+        title: Management of Technical Vulnerabilities
+        requires_cve_pack: true
+        required_scopes: [vulnerability_cve, sbom_supply_chain]
+        gap_rule_ids: [CVE-001, SBOM-001]
+        supporting_observations: [cve_match_results, sbom_parsed]
+      - control_id: A.8.20
+        title: Networks Security
+        required_scopes: [network_lens, endpoint_posture]
+        gap_rule_ids: [NET-002, NET-005, POS-001]
+        supporting_observations: [network_socket_and_firewall_snapshot, posture_firewall]
+      - control_id: A.8.14
+        title: Redundancy of Information Processing Facilities (Physical/Hardware Scope)
+        applicable: false
+        required_scopes: []
+        gap_rule_ids: []

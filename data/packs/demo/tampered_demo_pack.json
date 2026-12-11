@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "pack_id": "demo-offline-cve",
+    "pack_version": "1.0.0",
+    "key_id": "demo-key",
+    "min_schema_version": "1.0.0",
+    "max_schema_version": "1.99.99",
+    "created_at": "2026-12-11T11:49:20.815229+00:00",
+    "expires_at": "2027-12-11T11:49:20.812852+00:00",
+    "files": {
+      "cve_feed.json": "1a3b88647117c9320fd1e46defc91b84e5898990d35cc4f7305c24aca2268416"
+    }
+  },
+  "signature": "cd06b73c0e25271da98dd2f02cb4a608adb5200a1bd81611789b994f2b855ca339db2ed3082eeff708cd16ddebeda3bb00990e1900513945ac8febd040dc3b00",
+  "files": {
+    "cve_feed.json": "{\n  \"feed_name\": \"TrustLens Synthetic & Historical Demo CVE Pack\",\n  \"feed_version\": \"1.0.0\",\n  \"disclaimer\": \"Demo offline intelligence pack for local testing only.\",\n  \"cves\": [\n    {\n      \"cve_id\": \"CVE-2026-TAMPERED\",\n      \"vendor\": \"acme\",\n      \"product\": \"widget-lib\",\n      \"purl_prefix\": \"pkg:pypi/widget-lib\",\n      \"min_version\": \"1.0.0\",\n      \"max_version_exclusive\": \"2.0.0\",\n      \"severity\": \"high\",\n      \"source_record\": \"DEMO-SYNTH-2026-9001\",\n      \"summary\": \"Synthetic test CVE for demo SBOM component widget-lib (< 2.0.0).\"\n    },\n    {\n      \"cve_id\": \"CVE-2023-36464\",\n      \"vendor\": \"py-pdf\",\n      \"product\": \"pypdf\",\n      \"purl_prefix\": \"pkg:pypi/pypdf\",\n      \"min_version\": \"1.0.0\",\n      \"max_version_exclusive\": \"3.17.0\",\n      \"severity\": \"medium\",\n      \"source_record\": \"DEMO-HIST-2023-36464\",\n      \"summary\": \"Historical pypdf resource-exhaustion reference entry (< 3.17.0).\"\n    }\n  ]\n}"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:f435e558-6e58-4b26-8ecd-c0d9499ea067",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T10:23:11.127168+00:00",
+    "component": {
+      "type": "application",
+      "bom-ref": "trustlens@0.1.0",
+      "name": "trustlens",
+      "version": "0.1.0",
+      "purl": "pkg:pypi/trustlens@0.1.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "cryptography@51.0.1",
+      "name": "cryptography",
+      "version": "51.0.1",
+      "purl": "pkg:pypi/cryptography@51.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0 OR BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "fastapi@0.167.0",
+      "name": "fastapi",
+      "version": "0.167.0",
+      "purl": "pkg:pypi/fastapi@0.167.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "oletools@0.60.2",
+      "name": "oletools",
+      "version": "0.60.2",
+      "purl": "pkg:pypi/oletools@0.60.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pefile@2024.8.26",
+      "name": "pefile",
+      "version": "2024.8.26",
+      "purl": "pkg:pypi/pefile@2024.8.26",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "psutil@7.2.2",
+      "name": "psutil",
+      "version": "7.2.2",
+      "purl": "pkg:pypi/psutil@7.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pydantic@2.14.4",
+      "name": "pydantic",
+      "version": "2.14.4",
+      "purl": "pkg:pypi/pydantic@2.14.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypdf@7.3.1",
+      "name": "pypdf",
+      "version": "7.3.1",
+      "purl": "pkg:pypi/pypdf@7.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pyyaml@6.0.4",
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "purl": "pkg:pypi/pyyaml@6.0.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "uvicorn@0.56.0",
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "purl": "pkg:pypi/uvicorn@0.56.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "yara-x@1.25.0",
+      "name": "yara-x",
+      "version": "1.25.0",
+      "purl": "pkg:pypi/yara-x@1.25.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "httpx@0.29.0",
+      "name": "httpx",
+      "version": "0.29.0",
+      "purl": "pkg:pypi/httpx@0.29.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "hypothesis@6.171.0",
+      "name": "hypothesis",
+      "version": "6.171.0",
+      "purl": "pkg:pypi/hypothesis@6.171.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pytest@9.2.0",
+      "name": "pytest",
+      "version": "9.2.0",
+      "purl": "pkg:pypi/pytest@9.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pytest-cov@7.1.0",
+      "name": "pytest-cov",
+      "version": "7.1.0",
+      "purl": "pkg:pypi/pytest-cov@7.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "trustlens@0.1.0",
+      "dependsOn": [
+        "cryptography@51.0.1",
+        "fastapi@0.167.0",
+        "oletools@0.60.2",
+        "pefile@2024.8.26",
+        "psutil@7.2.2",
+        "pydantic@2.14.4",
+        "pypdf@7.3.1",
+        "pyyaml@6.0.4",
+        "uvicorn@0.56.0",
+        "yara-x@1.25.0",
+        "httpx@0.29.0",
+        "hypothesis@6.171.0",
+        "pytest@9.2.0",
+        "pytest-cov@7.1.0"
+      ]
+    }
+  ]
+}
